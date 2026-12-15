@@ -1,0 +1,12 @@
+{
+  "name": "hydraulics-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "브라우저에서 하는 유압·공압 가상 실습",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=app.js",
+    "test": "node --test"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "^0.170.0" }
+}
