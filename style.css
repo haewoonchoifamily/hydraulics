@@ -17,18 +17,20 @@ svg:focus-visible, canvas:focus-visible { outline-offset: -3px; }
 select { background: var(--white); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; }
 
 header { display: flex; align-items: center; gap: 24px; background: var(--ink); color: #fff; padding: 0 16px; height: 52px; flex: none; }
-.brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; white-space: nowrap; }
-nav { display: flex; height: 100%; }
+.brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+nav { display: flex; height: 100%; flex: none; }
 nav a { color: #b9c7d0; text-decoration: none; padding: 0 16px; display: flex; align-items: center; border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
 nav a:hover { color: #fff; }
 nav a[aria-current] { color: #fff; font-weight: 700; border-bottom-color: var(--amber); }
-.bar { margin-left: auto; display: flex; gap: 6px; }
+.bar { margin-left: auto; display: flex; gap: 6px; flex: none; }
 .bar button { background: transparent; color: #dbe4ea; border-color: #42545f; }
 .bar button:hover { border-color: #93a5b0; }
 .lang { margin-left: auto; display: flex; border: 1px solid #42545f; border-radius: 5px; overflow: hidden; flex: none; }
 .bar:not([hidden]) + .lang { margin-left: 0; }
 .lang button { background: transparent; color: #b9c7d0; border: 0; border-radius: 0; padding: 5px 9px; font-size: 13px; }
 .lang button[aria-pressed=true] { background: #dbe4ea; color: var(--ink); font-weight: 700; }
+/* 우즈벡어는 낱말이 길어 위쪽 줄을 조금 좁힌다 */
+:lang(uz) header { gap: 14px; } :lang(uz) nav a { padding: 0 9px; } :lang(uz) .bar { gap: 4px; } :lang(uz) .bar button { padding: 5px 8px; }
 footer { flex: none; background: var(--panel); border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; line-height: 22px; text-align: center; white-space: pre-wrap; padding: 0 12px; }
 
 #home { flex: 1; overflow: auto; padding: 7vh 24px 40px; max-width: 1080px; width: 100%; margin: 0 auto; }
@@ -46,7 +48,7 @@ footer { flex: none; background: var(--panel); border-top: 1px solid var(--line)
 .palette { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 10px; min-height: 0; }
 .seg { display: flex; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
 .seg button { flex: 1 1 auto; border: 0; border-radius: 0; padding: 5px 0; }
-:lang(en) .seg button { font-size: 12px; letter-spacing: -.02em; }
+:is(:lang(en), :lang(uz)) .seg button { font-size: 12px; letter-spacing: -.02em; }
 .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
 .item { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; white-space: normal; line-height: 1.25; padding: 5px 6px; margin-bottom: 4px; font-size: 13px; touch-action: none; }
 #palette .item { cursor: grab; }
@@ -174,10 +176,10 @@ td:first-child { font-weight: 700; white-space: nowrap; width: 42px; }
 #toast.show { opacity: 1; }
 
 @media (max-width: 1180px) { #bench, #lab { grid-template-columns: 170px minmax(0, 1fr) 280px; } .item svg { width: 40px; } header { gap: 12px; } nav a { padding: 0 10px; } .bar button { padding: 5px 7px; } }
-@media (max-width: 1180px) { :lang(en) .seg button { font-size: 11px; letter-spacing: -.05em; } }
-@media (max-width: 980px) { header { gap: 8px; padding: 0 10px; } .brand { font-size: 14px; } nav a { padding: 0 6px; font-size: 13px; } .bar { gap: 3px; } .bar button, .lang button { padding: 4px 5px; font-size: 12px; } }
+@media (max-width: 1180px) { :is(:lang(en), :lang(uz)) .seg button { font-size: 11px; letter-spacing: -.05em; } :lang(uz) #palette .seg button { font-size: 10.5px; } :lang(uz) header { gap: 8px; } :lang(uz) .brand { font-size: 14px; } :lang(uz) nav a { padding: 0 6px; font-size: 13px; } :lang(uz) .bar { gap: 3px; } :lang(uz) .bar button, :lang(uz) .lang button { padding: 4px 5px; font-size: 12px; } }
+@media (max-width: 980px) { .tools { gap: 5px; } .tools label { font-size: 0; padding: 2px; } .tools select { font-size: 13px; } .tools button { padding-left: 8px; padding-right: 8px; } header { gap: 8px; padding: 0 10px; } .brand { font-size: 14px; } nav a { padding: 0 6px; font-size: 13px; } .bar { gap: 3px; } .bar button, .lang button { padding: 4px 5px; font-size: 12px; } }
 @media (max-width: 860px) {
-  body { height: auto; min-height: 100%; } header { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 6px 12px; } nav { height: 40px; } .bar { margin-left: 0; flex-wrap: wrap; }
+  body { height: auto; min-height: 100%; } header { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 6px 12px; } nav { height: 40px; } .bar { margin-left: 0; flex-wrap: wrap; flex: 0 1 auto; }
   #bench, #lab { display: flex; flex-direction: column; } .palette { max-height: 190px; border-right: 0; border-bottom: 1px solid var(--line); } .center .stage { height: 60vh; flex: none; }
   .labmain { display: block; } .labtop { height: 440px; } .deck { height: auto; grid-template-columns: 1fr; } .graph { height: 170px; } .props { max-height: none; } .side { border-left: 0; border-top: 1px solid var(--line); }
 }

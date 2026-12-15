@@ -106,22 +106,22 @@ def wire(F, a, b, t=0.5): F.click(port(F, a), t); F.click(port(F, b), t)
 
 # ---- 장면별 동작: 문장마다 하나 ----
 def s_lang(F):
-    yield; F.zoom(1060, 120, 560); F.box('#lang'); F.wait(1.2); F.click('#lang button[lang=en]', 1.0); F.wait(0.8); F.hl = []; F.zoom()
+    yield; F.zoom(1060, 120, 560); F.box('#lang'); F.wait(1.2); F.click(f'#lang button[lang={T.APP}]', 1.0); F.wait(0.8); F.hl = []; F.zoom()
 def s_modes(F):
     for i in (1, 2, 3): yield; c = F.pg.locator(f'.modes a:nth-child({i})'); F.box(c); F.move(c, 0.9)
 def s_lab(F):
-    yield; F.click('nav a[href="#lab"]'); F.box('#labList'); F.wait(1.0); F.click(F.pg.locator('#labList .item', has_text='5/2 lever valve')); F.wait(0.4)
+    yield; F.click('nav a[href="#lab"]'); F.box('#labList'); F.wait(1.0); F.click(F.pg.locator('#labList .item', has_text=T.UI['lever'])); F.wait(0.4)
     yield; F.box('#part3d'); F.move('#part3d', 0.7); F.down(); F.move((F.x + 24, F.y - 6), 0.8); F.up(); F.box('#cut'); F.move('#cut', 0.6); F.wait(0.6); F.box('#labStage'); F.move('#labStage', 0.6)
     yield; F.hl = []; F.box('#labOps button'); F.click('#labOps button', 0.8); F.wait(2.0); F.click('#labOps button', 0.3); F.wait(1.2)
     yield; F.zoom(1000, 250, 760); F.box('#labTasks'); F.move('#labTasks', 0.8)
 def s_curve(F):
-    yield; F.move('#labList', 0.5); F.click(F.reveal(F.pg.locator('#labList .item', has_text='Relief valve'))); F.wait(0.5)
+    yield; F.move('#labList', 0.5); F.click(F.reveal(F.pg.locator('#labList .item', has_text=T.UI['relief']))); F.wait(0.5)
     yield; sl = F.pg.locator('#labSide input[type=range]').first; b = sl.bounding_box(); F.zoom(960, 300, 860); F.box(sl); F.move((b['x'] + b['width'] * .53, b['y'] + b['height'] / 2), 0.7); F.down(); F.move((b['x'] + b['width'] * .85, b['y'] + b['height'] / 2), 1.0); F.move((b['x'] + b['width'] * .4, b['y'] + b['height'] / 2), 1.0); F.up()
     yield; F.hl = []; F.zoom(1000, 400, 800); F.click('#curveBox button', 0.7); F.pg.locator('#labSide').evaluate('e=>e.scrollTop=9999'); F.wait(0.3); F.box('#curveBox canvas')
 def s_build(F):
     yield; F.click('nav a[href="#2d"]'); F.pg.evaluate('()=>{const v=__lab.ui.v2;v.vb=[0,0,780,430];v.applyBox()}'); F.box('#task select'); F.move('#task select', 0.9); F.rip = 0; F.pg.select_option('#task select', 'e1'); F.wait(0.8); F.hl = []
     yield; F.box('#palette'); F.wait(0.4); F.hl = []
-    for a in [('Compressed air', 150, 360), ('Service unit', 290, 310), ('3/2 push-button', 450, 230), ('Single-acting', 520, 80)]: drop(F, *a)
+    for a in [(T.UI['air'], 150, 360), (T.UI['service'], 290, 310), (T.UI['push'], 450, 230), (T.UI['single'], 520, 80)]: drop(F, *a)
     yield; F.zoom(560, 260, 860); wire(F, 'p1.1', 'p2.in', 0.9)
     yield; wire(F, 'p2.out', 'p3.1', 0.7); wire(F, 'p3.2', 'p4.A', 0.7); F.wait(0.6); F.zoom()
 def s_run(F):
@@ -130,7 +130,7 @@ def s_run(F):
     yield; F.box('#host2d [data-part=p4]'); F.down(); F.wait(2.2); F.hl = []; F.zoom(); F.box('.graph'); F.wait(1.2); F.up(); F.wait(1)
 def s_check(F):
     yield; F.zoom(960, 250, 860); b = F.pg.locator('#task .primary'); F.box(b); F.click(b, 0.9); F.hl = []; F.pg.locator('#task').evaluate('e=>e.scrollTop=60'); F.wait(0.8); F.box('#task .result')
-    yield; b = F.pg.locator('#task button', has_text='Show solution'); F.box(b); F.move(b, 0.8); F.wait(1.6); F.zoom(960, 200, 900); F.box('#undo'); F.move('#undo', 0.9)
+    yield; b = F.pg.locator('#task button', has_text=T.UI['solution']); F.box(b); F.move(b, 0.8); F.wait(1.6); F.zoom(960, 200, 900); F.box('#undo'); F.move('#undo', 0.9)
 def s_bench(F):
     yield; F.click('nav a[href="#3d"]'); F.wait(0.3); F.pg.evaluate('()=>__lab.ui.v3.fit()')
     yield; F.move((780, 330), 0.6); F.down(); F.move((700, 300), 1.2); F.move((770, 325), 1.0); F.up(); [(F.pg.mouse.wheel(0, -120), F.wait(0.15)) for _ in range(5)]
