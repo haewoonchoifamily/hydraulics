@@ -7,68 +7,68 @@ Assalomu alaykum! Bu videoda virtual gidravlika va pnevmatika laboratoriyasidan 
 Dasturni oʻrnatish shart emas. Ekrandagi manzilni brauzerda oching.
 
 3
-00:00:14,050 --> 00:00:20,449
-Avval yuqori oʻng burchakda tilni tanlang. Bu videoda ingliz tilidan foydalanamiz.
+00:00:14,050 --> 00:00:20,500
+Avval yuqori oʻng burchakda tilni tanlang. Bu videoda oʻzbek tilidan foydalanamiz.
 
 4
-00:00:20,449 --> 00:00:28,949
-Mashq qilishning uch xil usuli bor. Birinchisi qismlar laboratoriyasi (Component lab). Unda har bir qism alohida oʻrganiladi.
+00:00:20,500 --> 00:00:29,000
+Mashq qilishning uch xil usuli bor. Birinchisi qismlar laboratoriyasi. Unda har bir qism alohida oʻrganiladi.
 
 5
-00:00:28,949 --> 00:00:34,549
-Ikkinchisi ikki oʻlchamli sxema (2D circuit). Unda belgilarni ulab, sxema tuziladi.
+00:00:29,000 --> 00:00:34,600
+Ikkinchisi ikki oʻlchamli sxema (2D sxema). Unda belgilarni ulab, sxema tuziladi.
 
 6
-00:00:34,549 --> 00:00:40,549
-Uchinchisi uch oʻlchamli stend (3D bench). Unda haqiqiy laboratoriyadagi kabi ishlanadi.
+00:00:34,600 --> 00:00:40,600
+Uchinchisi uch oʻlchamli stend (3D stend). Unda haqiqiy laboratoriyadagi kabi ishlanadi.
 
 7
-00:00:40,549 --> 00:00:45,799
+00:00:40,600 --> 00:00:45,850
 Qismlar laboratoriyasini ochamiz va chapdagi roʻyxatdan kerakli qismni tanlaymiz.
 
 8
-00:00:45,799 --> 00:00:50,750
+00:00:45,850 --> 00:00:50,799
 Bu yerda qismning uch oʻlchamli modeli, kesimi va sinov sxemasi koʻrinadi.
 
 9
-00:00:50,750 --> 00:00:57,500
+00:00:50,799 --> 00:00:57,549
 Boshqaruv panelida richagni bossak, silindr oldinga chiqadi. Yana bossak, orqaga qaytadi.
 
 10
-00:00:57,500 --> 00:01:01,799
+00:00:57,549 --> 00:01:01,850
 Oʻng tomondagi vazifalarni bajarsangiz, ular belgilab boriladi.
 
 11
-00:01:01,799 --> 00:01:09,299
+00:01:01,850 --> 00:01:09,349
 Baʼzi qismlarda xarakteristika egri chizigʻini ham oʻlchash mumkin. Bu yerda saqlagich klapanni tanladik.
 
 12
-00:01:09,299 --> 00:01:13,099
+00:01:09,349 --> 00:01:13,150
 Sozlamani oʻzgartirsangiz, bosim darhol oʻzgaradi.
 
 13
-00:01:13,099 --> 00:01:19,099
-Oʻlchash tugmasini (Measure) bosing. Har bir nuqta sinov sxemasini ishga tushirib olinadi.
+00:01:13,150 --> 00:01:19,150
+Oʻlchash tugmasini bosing. Har bir nuqta sinov sxemasini ishga tushirib olinadi.
 
 14
-00:01:19,099 --> 00:01:25,400
+00:01:19,150 --> 00:01:25,450
 Endi sxema tuzamiz. Ikki oʻlchamli sxemani ochib, birinchi topshiriqni tanlaymiz.
 
 15
-00:01:25,400 --> 00:01:31,700
+00:01:25,450 --> 00:01:31,750
 Kerakli qismlarni chapdagi qutidan ish maydoniga sudrab olib kelamiz.
 
 16
-00:01:31,700 --> 00:01:35,650
+00:01:31,750 --> 00:01:35,700
 Ikkita portni ketma-ket bossak, ular shlang bilan ulanadi.
 
 17
-00:01:35,650 --> 00:01:41,349
-Havo manbasini tayyorlash blokiga, blokni klapanga, klapanni esa silindrga ulaymiz.
+00:01:35,700 --> 00:01:41,349
+Havo manbaini tayyorlash blokiga, blokni klapanga, klapanni esa silindrga ulaymiz.
 
 18
 00:01:41,349 --> 00:01:44,049
-Ishga tushirish tugmasini (Run) bosamiz.
+Ishga tushirish tugmasini bosamiz.
 
 19
 00:01:44,049 --> 00:01:50,599
@@ -80,11 +80,11 @@ Shlang rangi qancha toʻq boʻlsa, bosim shuncha yuqori. Pastdagi grafik silindr
 
 21
 00:01:57,650 --> 00:02:04,400
-Tekshirish tugmasini (Check my circuit) bosing. Dastur sxemani oʻzi sinab koʻradi va xato boʻlsa, sababini aytadi.
+Tekshirish tugmasini bosing. Dastur sxemani oʻzi sinab koʻradi va xato boʻlsa, sababini aytadi.
 
 22
 00:02:04,400 --> 00:02:10,750
-Qiyin boʻlsa, tayyor yechimni (Show solution) koʻring. Bekor qilish tugmasi (Undo) oʻz sxemangizni qaytaradi.
+Qiyin boʻlsa, tayyor yechimni koʻring. Bekor qilish tugmasi oʻz sxemangizni qaytaradi.
 
 23
 00:02:10,750 --> 00:02:14,849
@@ -100,7 +100,7 @@ Bu yerda ham sxemani ishga tushirib, tugmalarni bosish mumkin.
 
 26
 00:02:25,400 --> 00:02:29,449
-Tayyor sxemani faylga saqlab (Save), keyin qayta ochishingiz (Open) mumkin.
+Tayyor sxemani faylga saqlab, keyin qayta ochishingiz mumkin.
 
 27
 00:02:29,449 --> 00:02:36,699
