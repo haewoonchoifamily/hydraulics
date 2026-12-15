@@ -1,5 +1,6 @@
 // 유공압·전기 회로 계산 엔진 (화면과 무관, Node에서도 동작)
 // 단위: 압력 bar(게이지), 유량 L/min(공압은 NL/min), 면적 cm², 길이 m, 힘 N, 시간 s
+import { tr } from './i18n.js';
 import { PARTS } from './parts.js';
 
 export const DT = 0.002;
@@ -244,9 +245,9 @@ export class Sim {
   // 운전 중에 보이는 위험·실수
   warnings() {
     const w = [];
-    if (this.short) w.push({ level: 'bad', text: '전기 합선: +24 V와 0 V가 부하 없이 바로 이어졌습니다. 전원이 차단되었습니다.' });
+    if (this.short) w.push({ level: 'bad', text: tr('전기 합선: +24 V와 0 V가 부하 없이 바로 이어졌습니다. 전원이 차단되었습니다.') });
     for (const p of this.c.parts) {
-      if (p.type === 'pump' && this.p(p.id, 'P') > 100) w.push({ level: 'bad', text: `압력 과다: ${p.label} 토출 압력 ${this.p(p.id, 'P').toFixed(0)} bar. 릴리프 밸브가 P와 T 사이에 있는지 확인하세요.` });
+      if (p.type === 'pump' && this.p(p.id, 'P') > 100) w.push({ level: 'bad', text: tr`압력 과다: ${p.label} 토출 압력 ${this.p(p.id, 'P').toFixed(0)} bar. 릴리프 밸브가 P와 T 사이에 있는지 확인하세요.` });
     }
     return w;
   }
@@ -273,10 +274,10 @@ export function diagnose(c) {
   const out = [], used = new Set(c.wires.flatMap((w) => [w.a, w.b]));
   for (const p of c.parts) {
     const d = PARTS[p.type], miss = Object.entries(d.ports).filter(([k, po]) => !po.vent && !po.optional && !used.has(p.id + '.' + k)).map(([k]) => k);
-    if (miss.length === Object.keys(d.ports).filter((k) => !d.ports[k].vent && !d.ports[k].optional).length && miss.length) out.push({ id: p.id, text: `${p.label} ${d.name}: 아무것도 연결되지 않았습니다.` });
-    else if (miss.length) out.push({ id: p.id, text: `${p.label} ${d.name}: ${miss.join(', ')} 포트가 비어 있습니다.` });
+    if (miss.length === Object.keys(d.ports).filter((k) => !d.ports[k].vent && !d.ports[k].optional).length && miss.length) out.push({ id: p.id, text: tr`${p.label} ${tr(d.name)}: 아무것도 연결되지 않았습니다.` });
+    else if (miss.length) out.push({ id: p.id, text: tr`${p.label} ${tr(d.name)}: ${miss.join(', ')} 포트가 비어 있습니다.` });
   }
   const has = (t) => c.parts.some((p) => p.type === t);
-  if (has('pump') && !has('relief')) out.unshift({ text: '유압 펌프가 있는데 릴리프 밸브가 없습니다. 압력이 위험하게 올라갈 수 있습니다.' });
+  if (has('pump') && !has('relief')) out.unshift({ text: tr('유압 펌프가 있는데 릴리프 밸브가 없습니다. 압력이 위험하게 올라갈 수 있습니다.') });
   return out;
 }

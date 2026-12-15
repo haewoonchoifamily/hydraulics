@@ -1,4 +1,5 @@
 // 부품 정의: 포트, 설정값, 동작, 2D 기호(ISO 1219 방식)
+import { tr } from './i18n.js';
 import { orifice, oilOrifice, airOrifice } from './sim.js';
 
 export const PARTS = {};
@@ -112,7 +113,7 @@ const SENSE = {
   cyl: { label: '감지할 실린더', type: 'cyl', def: 'A' },
   at: { label: '감지 위치', def: 'out', options: [['in', '후진 끝'], ['out', '전진 끝']] },
 };
-const senseText = (p) => `${p.params.cyl} ${p.params.at === 'in' ? '후진 끝' : '전진 끝'}`;
+const senseText = (p) => `${p.params.cyl} ${tr(p.params.at === 'in' ? '후진 끝' : '전진 끝')}`;
 
 const P32 = { pos: [{ c: [['1', '2']], b: ['3'] }, { c: [['2', '3']], b: ['1'] }], top: [['2', 10, '작업 포트']], bottom: [['1', 10, '공급 포트'], ['3', 50, '배기 포트', { vent: 1 }]], kind: 'air' };
 const P52 = { pos: [{ c: [['1', '4'], ['2', '3']], b: ['5'] }, { c: [['1', '2'], ['4', '5']], b: ['3'] }], top: [['4', 10, '작업 포트 4'], ['2', 50, '작업 포트 2']], bottom: [['5', 10, '배기 포트', { vent: 1 }], ['1', 30, '공급 포트'], ['3', 50, '배기 포트', { vent: 1 }]], kind: 'air' };
@@ -135,7 +136,7 @@ add('frl', {
     x.flow('in', 'out', (a, b) => (a > b ? (b >= set ? 0 : Math.min(K(a, b), 400 * (set - b))) : K(a, b)));
     x.flow('out', null, (a) => (a > set + 0.05 ? 60 * (a - set - 0.05) : 0));
   },
-  sym(p, s, sim) { const v = sim ? sim.p(p.id, 'out') : 0; return L(0, 40, 10, 40) + L(90, 40, 100, 40) + R(10, 18, 80, 44, 'body') + P('M14 40L28 26L42 40L28 54Z', 'body') + L(28, 28, 28, 52, 'dash') + `<circle cx="66" cy="40" r="14" class="body"/>` + arrow(66, 40, 66 + 11 * Math.cos(2.4 + v / 10 * 4.6), 40 + 11 * Math.sin(2.4 + v / 10 * 4.6)) + T(14, 76, '설정 ' + p.params.set + ' bar', 'tiny'); },
+  sym(p, s, sim) { const v = sim ? sim.p(p.id, 'out') : 0; return L(0, 40, 10, 40) + L(90, 40, 100, 40) + R(10, 18, 80, 44, 'body') + P('M14 40L28 26L42 40L28 54Z', 'body') + L(28, 28, 28, 52, 'dash') + `<circle cx="66" cy="40" r="14" class="body"/>` + arrow(66, 40, 66 + 11 * Math.cos(2.4 + v / 10 * 4.6), 40 + 11 * Math.sin(2.4 + v / 10 * 4.6)) + T(14, 76, tr('설정') + ' ' + p.params.set + ' bar', 'tiny'); },
 });
 add('manifold', {
   name: '분배기', cat: 'air', w: 140, h: 60, tag: 'D', shape: 'manifold', desc: '한 줄기 공기를 여러 곳으로 나눕니다. 안에서 모두 이어져 있어 압력이 같습니다.',
@@ -340,7 +341,7 @@ add('timer', {
   update(p, s, sim, dt) { if (!s.coil) { s.tm = 0; s.on = false; } else { s.tm += dt; s.on = s.tm >= p.params.sec; } },
   contacts: (p, s) => [['15', s.on ? '18' : '16']],
   sym: (p, s) => L(20, 0, 20, 36) + L(20, 64, 20, 100) + R(4, 36, 32, 28, s.coil ? 'act' : 'body') + P('M4 36L14 64M14 36L4 64', 'thin') + L(36, 50, s.on ? 75 : 90, 50, 'dash') + changeover(80, s.on)
-    + ST(20, 0, 'A1') + ST(20, 100, 'A2') + ST(80, 0, '15') + T(54, 98, '18', 'tiny') + T(104, 98, '16', 'tiny') + T(26, 80, `${Math.min(s.tm, p.params.sec).toFixed(1)}/${p.params.sec}초`, 'tiny'),
+    + ST(20, 0, 'A1') + ST(20, 100, 'A2') + ST(80, 0, '15') + T(54, 98, '18', 'tiny') + T(104, 98, '16', 'tiny') + T(26, 80, `${Math.min(s.tm, p.params.sec).toFixed(1)}/${p.params.sec} ${tr('초')}`, 'tiny'),
 });
 add('lamp', {
   name: '표시등', cat: 'elec', w: 60, h: 80, tag: 'H', shape: 'lamp', desc: '전기가 흐르면 켜집니다. 회로 상태를 눈으로 확인할 때 씁니다.',

@@ -1,4 +1,5 @@
 // 3D 부품 모형. 좌표는 2D와 같은 값을 1/100로 줄여 쓴다 (판에서 튀어나오는 쪽이 +z)
+import { tr } from './i18n.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PARTS } from './parts.js';
@@ -107,7 +108,7 @@ const SHAPES = {
     const z = PT + 0.36; add(box(1.5, 0.48, 0.6, MAT.plate, 0.8, -0.82, PT + 0.3), cyl(0.2, 0.6, 'x', MAT.oil, 1.0, -0.38, z), cyl(0.14, 0.22, 'x', MAT.steel, 0.56, -0.38, z));
     for (let i = 0; i < 6; i++) add(cyl(0.215, 0.025, 'x', MAT.dark, 0.78 + i * 0.09, -0.38, z));
     const fan = new THREE.Group(); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.32, 0.06), MAT.yellow); b.rotation.x = i * Math.PI / 4; fan.add(b); }
-    fan.position.set(1.34, -0.38, z); add(fan, word(1.2, 0.2, 0.8, -0.82, PT + 0.605, '유압 파워 유닛', '#f0b000', 13)); anim.push((s) => { fan.rotation.x = s.ang * 1.5; });
+    fan.position.set(1.34, -0.38, z); add(fan, word(1.2, 0.2, 0.8, -0.82, PT + 0.605, tr('유압 파워 유닛'), '#f0b000', 13)); anim.push((s) => { fan.rotation.x = s.ang * 1.5; });
   },
   block({ part, add, anim }) {
     const k = cyl(0.13, 0.1, 'y', MAT.yellow, 0.4, -0.08, PT + 0.2); add(box(0.46, 0.44, 0.4, MAT.oil, 0.4, -0.5, PT + 0.2), cyl(0.08, 0.2, 'y', MAT.steel, 0.4, -0.2, PT + 0.2), k);

@@ -1,4 +1,5 @@
 // 3D 실습대와 부품 모형 보기
+import { tr } from './i18n.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -26,7 +27,7 @@ function stage(host, bg) {
 export class View3D {
   constructor(host, session) {
     Object.assign(this, { s: session, host, models: {}, hoses: {}, rev: -1, ray: new THREE.Raycaster() }, stage(host, 0xdfe5e8));
-    const dom = this.r.domElement; dom.tabIndex = 0; dom.setAttribute('aria-label', '3D 실습대');
+    const dom = this.r.domElement; dom.tabIndex = 0; dom.setAttribute('aria-label', tr('3D 실습대'));
     const W = BOARD.w / 100, H = BOARD.h / 100, sun = new THREE.DirectionalLight(0xffffff, 1.9);
     sun.position.set(-6, 12, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, far: 40 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
     this.tilt = new THREE.Group(); this.tilt.rotation.x = -0.32; this.board = new THREE.Group(); this.board.position.set(-W / 2, H / 2, 0); this.tilt.add(this.board); this.scene.add(sun, this.tilt);
@@ -92,10 +93,11 @@ export class View3D {
       if (e.buttons) return;
       const h = this.pick(e), q = h.port && portOf(S.c, h.port);
       dom.style.cursor = h.port ? 'crosshair' : h.op && S.running ? 'pointer' : h.part ? 'grab' : 'default';
-      dom.title = q ? `${q.part.label}.${q.name} ${q.desc}` : ''; this.hover = h.port; if (S.pending) this.cursor = this.toBoard(e.clientX, e.clientY, 0.6);
+      dom.title = q ? `${q.part.label}.${q.name} ${tr(q.desc)}` : ''; this.hover = h.port; if (S.pending) this.cursor = this.toBoard(e.clientX, e.clientY, 0.6);
     });
   }
   drop(map, id, key) { const o = map[id]; this.board.remove(o[key]); if (o.dispose) o.dispose(); else { o[key].geometry.dispose(); o[key].material.dispose(); } delete map[id]; }
+  relabel() { this.r.domElement.setAttribute('aria-label', tr('3D 실습대')); this.rebuild(); }
   rebuild() {
     const c = this.s.c, parts = new Set(c.parts), live = new Set(c.wires.map((w) => w.id)); this.rev = this.s.rev;
     for (const id of Object.keys(this.models)) if (!parts.has(this.models[id].part)) this.drop(this.models, id, 'group');
@@ -139,9 +141,10 @@ export class View3D {
 export class PartView {
   constructor(host) {
     Object.assign(this, stage(host, 0xe9edef)); const l = new THREE.DirectionalLight(0xffffff, 2); l.position.set(-3, 5, 6); this.scene.add(l);
-    Object.assign(this.ctl, { enablePan: false, minDistance: 1.5, maxDistance: 12 }); this.r.domElement.setAttribute('aria-label', '3D 부품 모형');
+    Object.assign(this.ctl, { enablePan: false, minDistance: 1.5, maxDistance: 12 }); this.r.domElement.setAttribute('aria-label', tr('3D 부품 모형'));
     new ResizeObserver(() => this.fit && host.clientWidth && this.frameCam()).observe(host);
   }
+  relabel(part) { this.r.domElement.setAttribute('aria-label', tr('3D 부품 모형')); this.show(part); }
   show(part) {
     if (this.m) { this.scene.remove(this.m.group); this.m.dispose(); }
     const d = PARTS[part.type], w = d.w / 100 + (d.isCyl ? 0.8 : 0); this.part = part; this.m = buildModel(part); this.m.group.position.set(-w / 2, d.h / 200, -0.2); this.scene.add(this.m.group); this.fit = [w, d.h / 100]; this.frameCam();

@@ -1,4 +1,5 @@
 // 회로 하나의 편집·운전 상태. 2D, 3D, 부품 실습이 모두 이것을 쓴다
+import { tr } from './i18n.js';
 import { PARTS, newPart, portOf, sanitize } from './parts.js';
 import { Sim, DT } from './sim.js';
 
@@ -81,8 +82,8 @@ export class Session {
   connect(a, b) {
     const A = portOf(this.c, a), B = portOf(this.c, b);
     if (!A || !B) return false;
-    if (A.kind !== B.kind) { this.toast(`${KIND[A.kind]} 포트와 ${KIND[B.kind]} 포트는 연결할 수 없습니다.`); return false; }
-    if (this.c.wires.some((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a))) { this.toast('이미 연결되어 있습니다.'); return false; }
+    if (A.kind !== B.kind) { this.toast(tr`${tr(KIND[A.kind])} 포트와 ${tr(KIND[B.kind])} 포트는 연결할 수 없습니다.`); return false; }
+    if (this.c.wires.some((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a))) { this.toast(tr('이미 연결되어 있습니다.')); return false; }
     this.snap();
     let i = 1; while (this.c.wires.some((w) => w.id === 'w' + i)) i++;
     this.c.wires.push({ id: 'w' + i, a, b }); this.topo();
@@ -111,11 +112,11 @@ export class Session {
     const out = [];
     for (const p of this.c.parts) {
       const t = p.type, s = () => this.sim.st[p.id] || {};
-      if (PARTS[t].isCyl) out.push({ id: p.id, name: `실린더 ${p.label} 위치`, unit: '%', min: 0, max: 100, get: () => (s().x || 0) / (p.params.stroke / 1000) * 100 });
-      else if (t === 'gaugeair') out.push({ id: p.id, name: `${p.label} 압력`, unit: 'bar', min: 0, max: 8, get: () => this.sim.p(p.id, '1') });
-      else if (t === 'gaugeoil') out.push({ id: p.id, name: `${p.label} 압력`, unit: 'bar', min: 0, max: 80, get: () => this.sim.p(p.id, '1') });
-      else if (t === 'flowoil') out.push({ id: p.id, name: `${p.label} 유량`, unit: 'L/min', min: 0, max: 20, get: () => s().q || 0 });
-      else if (t === 'motoroil') out.push({ id: p.id, name: `${p.label} 회전수`, unit: 'rpm', min: -1000, max: 1000, get: () => (s().v || 0) * 60 });
+      if (PARTS[t].isCyl) out.push({ id: p.id, name: tr`실린더 ${p.label} 위치`, unit: '%', min: 0, max: 100, get: () => (s().x || 0) / (p.params.stroke / 1000) * 100 });
+      else if (t === 'gaugeair') out.push({ id: p.id, name: tr`${p.label} 압력`, unit: 'bar', min: 0, max: 8, get: () => this.sim.p(p.id, '1') });
+      else if (t === 'gaugeoil') out.push({ id: p.id, name: tr`${p.label} 압력`, unit: 'bar', min: 0, max: 80, get: () => this.sim.p(p.id, '1') });
+      else if (t === 'flowoil') out.push({ id: p.id, name: tr`${p.label} 유량`, unit: 'L/min', min: 0, max: 20, get: () => s().q || 0 });
+      else if (t === 'motoroil') out.push({ id: p.id, name: tr`${p.label} 회전수`, unit: 'rpm', min: -1000, max: 1000, get: () => (s().v || 0) * 60 });
     }
     return out.slice(0, 5);
   }

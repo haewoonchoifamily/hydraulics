@@ -1,4 +1,5 @@
 // 과제: 배치나 배선 모양이 아니라 실제로 돌려 본 동작으로 확인한다
+import { tr } from './i18n.js';
 import { PARTS, build, sanitize } from './parts.js';
 import { Sim } from './sim.js';
 
@@ -14,9 +15,9 @@ export class Tester {
   need(list) {      // [[개수, 유형들, 이름]]
     for (const [n, types, name] of list) {
       const k = this.all(...types).length;
-      if (k < n) return this.bad(`${name || PARTS[types[0]].name} ${n}개가 필요합니다. 지금은 ${k}개입니다.`);
+      if (k < n) return this.bad(tr`${tr(name || PARTS[types[0]].name)} ${n}개가 필요합니다. 지금은 ${k}개입니다.`);
     }
-    return this.ok('필요한 부품이 모두 있습니다.');
+    return this.ok(tr('필요한 부품이 모두 있습니다.'));
   }
   ok(text) { this.out.push({ ok: true, text }); return true; }
   bad(text) { this.out.push({ ok: false, text }); return false; }
@@ -41,11 +42,11 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['airsrc']], [1, ['v32push']], [1, ['cylsair']]])) return;
       const cyl = t.one('cylsair'), b = t.one('v32push'); t.run(2);
-      if (!t.test(t.pct(cyl) < 5, '버튼을 누르기 전에는 후진해 있습니다.', '버튼을 누르지 않았는데 실린더가 나와 있습니다. 1번과 2번 포트를 확인하세요.')) return;
+      if (!t.test(t.pct(cyl) < 5, tr('버튼을 누르기 전에는 후진해 있습니다.'), tr('버튼을 누르지 않았는데 실린더가 나와 있습니다. 1번과 2번 포트를 확인하세요.'))) return;
       t.op(b, 1); t.run(3);
-      if (!t.test(t.pct(cyl) > 95, '버튼을 누르면 끝까지 전진합니다.', '버튼을 눌러도 실린더가 끝까지 전진하지 않습니다. 공기가 밸브 1번까지 오는지 확인하세요.')) return;
+      if (!t.test(t.pct(cyl) > 95, tr('버튼을 누르면 끝까지 전진합니다.'), tr('버튼을 눌러도 실린더가 끝까지 전진하지 않습니다. 공기가 밸브 1번까지 오는지 확인하세요.'))) return;
       t.op(b, 0); t.run(3);
-      t.test(t.pct(cyl) < 5, '버튼을 놓으면 스프링으로 돌아옵니다.', '버튼을 놓아도 돌아오지 않습니다. 실린더의 공기가 3번으로 빠져야 합니다.');
+      t.test(t.pct(cyl) < 5, tr('버튼을 놓으면 스프링으로 돌아옵니다.'), tr('버튼을 놓아도 돌아오지 않습니다. 실린더의 공기가 3번으로 빠져야 합니다.'));
     },
   },
   {
@@ -58,32 +59,32 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['airsrc']], [1, ['v52lever']], [1, ['thrair']], [1, ['cyldair']]])) return;
       const cyl = t.one('cyldair'), v = t.one('v52lever'); t.run(4);
-      if (!t.test(t.pct(cyl) < 5, '레버를 움직이기 전에는 후진해 있습니다.', '처음부터 전진해 있습니다. 4번과 2번의 호스가 서로 바뀌었는지 확인하세요.')) return;
+      if (!t.test(t.pct(cyl) < 5, tr('레버를 움직이기 전에는 후진해 있습니다.'), tr('처음부터 전진해 있습니다. 4번과 2번의 호스가 서로 바뀌었는지 확인하세요.'))) return;
       t.op(v, 1); let back = 0;
       const time = t.until(() => { if (t.pct(cyl) > 30 && t.pct(cyl) < 70) back = Math.max(back, t.sim.p(cyl.id, 'B')); return t.pct(cyl) > 98; }, 20);
-      if (!t.test(time, `레버를 움직이면 끝까지 전진합니다(${(time || 0).toFixed(1)}초).`, '레버를 움직여도 20초 안에 끝까지 전진하지 않습니다. 연결과 조리개 열림을 확인하세요.')) return;
-      if (!t.test(time >= 1, '전진 시간이 1초 이상입니다.', `전진이 ${time.toFixed(1)}초로 너무 빠릅니다. 조리개를 더 조이세요.`)) return;
-      if (!t.test(back > 1, '배기 쪽 압력이 남아 있어 미터 아웃 방식이 맞습니다.', '공급 쪽을 조이고 있습니다. 유량조절밸브 2번이 실린더 쪽을 향하게 하고, 실린더 B 쪽 배기를 조이세요.')) return;
+      if (!t.test(time, tr`레버를 움직이면 끝까지 전진합니다(${(time || 0).toFixed(1)}초).`, tr('레버를 움직여도 20초 안에 끝까지 전진하지 않습니다. 연결과 조리개 열림을 확인하세요.'))) return;
+      if (!t.test(time >= 1, tr('전진 시간이 1초 이상입니다.'), tr`전진이 ${time.toFixed(1)}초로 너무 빠릅니다. 조리개를 더 조이세요.`)) return;
+      if (!t.test(back > 1, tr('배기 쪽 압력이 남아 있어 미터 아웃 방식이 맞습니다.'), tr('공급 쪽을 조이고 있습니다. 유량조절밸브 2번이 실린더 쪽을 향하게 하고, 실린더 B 쪽 배기를 조이세요.'))) return;
       t.op(v, 0);
-      t.test(t.until(() => t.pct(cyl) < 2, 20), '레버를 되돌리면 후진합니다.', '레버를 되돌려도 후진하지 않습니다.');
+      t.test(t.until(() => t.pct(cyl) < 2, 20), tr('레버를 되돌리면 후진합니다.'), tr('레버를 되돌려도 후진하지 않습니다.'));
     },
   },
   {
     id: 'e3', kind: 'air', title: '양손 안전 조작', goal: '버튼 두 개를 모두 눌러야만 프레스 실린더가 나오게 하세요. 하나라도 놓으면 바로 돌아와야 합니다.',
     parts: ['압축공기원', '서비스 유닛', '3/2 누름 버튼 밸브 2개', '이압 밸브(AND)', '5/2 싱글 파일럿 밸브', '공압 복동 실린더'],
-    steps: ['버튼 밸브 두 개의 1번에 공기를 공급합니다.', '두 밸브의 2번을 이압 밸브 X, Y에 각각 연결합니다.', '이압 밸브 A를 5/2 밸브 14번(파일럿)에 연결합니다.', '5/2 밸브 1번에 공기를 공급하고 4번, 2번을 실린더 A, B에 연결합니다.', '버튼을 동시에 누르려면 조작 탭의 "누른 채 고정"을 씁니다.'],
+    steps: ['버튼 밸브 두 개의 1번에 공기를 공급합니다.', '두 밸브의 2번을 이압 밸브 X, Y에 각각 연결합니다.', '이압 밸브 A를 5/2 밸브 14번(파일럿)에 연결합니다.', '5/2 밸브 1번에 공기를 공급하고 4번, 2번을 실린더 A, B에 연결합니다.', '버튼을 동시에 누르려면 조작판의 "누른 채 고정"을 씁니다.'],
     learn: '이압 밸브는 두 신호가 모두 있을 때만 통과시킵니다. 작은 신호 공기로 큰 밸브를 움직이는 것이 파일럿 조작입니다.',
     solution: () => build([['s', 'airsrc', 60, 780], ['z', 'frl', 180, 720], ['b1', 'v32push', 340, 620], ['b2', 'v32push', 640, 620], ['l', 'and', 490, 480], ['v', 'v52pilot', 620, 320], ['a', 'cyldair', 700, 120]],
       ['s.1>z.in', 'z.out>b1.1', 'z.out>b2.1', 'b1.2>l.X', 'b2.2>l.Y', 'l.A>v.14', 'z.out>v.1', 'v.4>a.A', 'v.2>a.B']),
     check(t) {
       if (!t.need([[1, ['airsrc']], [2, ['v32push']], [1, ['cyldair', 'cylsair'], '공압 실린더']])) return;
       const cyl = t.one('cyldair', 'cylsair'), [a, b] = t.all('v32push'); t.run(2);
-      if (!t.test(t.pct(cyl) < 5, '처음에는 후진해 있습니다.', '버튼을 누르기 전에 실린더가 나와 있습니다.')) return;
-      for (const [x, n] of [[a, a.label], [b, b.label]]) { t.op(x, 1); t.run(2.5); if (!t.test(t.pct(cyl) < 5, `${n} 하나만 누르면 움직이지 않습니다.`, `${n} 하나만 눌렀는데 실린더가 나옵니다. 위험합니다! 이압 밸브를 확인하세요.`)) return; t.op(x, 0); t.run(1); }
+      if (!t.test(t.pct(cyl) < 5, tr('처음에는 후진해 있습니다.'), tr('버튼을 누르기 전에 실린더가 나와 있습니다.'))) return;
+      for (const [x, n] of [[a, a.label], [b, b.label]]) { t.op(x, 1); t.run(2.5); if (!t.test(t.pct(cyl) < 5, tr`${n} 하나만 누르면 움직이지 않습니다.`, tr`${n} 하나만 눌렀는데 실린더가 나옵니다. 위험합니다! 이압 밸브를 확인하세요.`)) return; t.op(x, 0); t.run(1); }
       t.op(a, 1); t.op(b, 1); t.run(3);
-      if (!t.test(t.pct(cyl) > 95, '둘 다 누르면 전진합니다.', '둘 다 눌러도 전진하지 않습니다. 이압 밸브 A에서 나온 신호가 14번에 오는지 확인하세요.')) return;
+      if (!t.test(t.pct(cyl) > 95, tr('둘 다 누르면 전진합니다.'), tr('둘 다 눌러도 전진하지 않습니다. 이압 밸브 A에서 나온 신호가 14번에 오는지 확인하세요.'))) return;
       t.op(b, 0); t.run(3);
-      t.test(t.pct(cyl) < 5, '하나를 놓으면 돌아옵니다.', '하나를 놓아도 돌아오지 않습니다.');
+      t.test(t.pct(cyl) < 5, tr('하나를 놓으면 돌아옵니다.'), tr('하나를 놓아도 돌아오지 않습니다.'));
     },
   },
   {
@@ -96,14 +97,14 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['airsrc']], [1, ['v32push']], [1, ['v32roller']], [1, ['v52pilot2']], [1, ['cyldair']]])) return;
       const cyl = t.one('cyldair'), b = t.one('v32push'); t.run(2);
-      if (!t.test(t.pct(cyl) < 5, '처음에는 후진해 있습니다.', '시작 전에 실린더가 나와 있습니다.')) return;
-      for (const k of ['첫 번째', '두 번째']) {
+      if (!t.test(t.pct(cyl) < 5, tr('처음에는 후진해 있습니다.'), tr('시작 전에 실린더가 나와 있습니다.'))) return;
+      for (const k of [tr('첫 번째'), tr('두 번째')]) {
         t.op(b, 1); t.run(0.2); t.op(b, 0);
-        if (!t.test(t.until(() => t.pct(cyl) > 97, 5), `${k}: 짧게 눌러도 끝까지 전진합니다.`, '짧게 누르면 끝까지 가지 못합니다. 버튼 신호가 14번으로 가는지 확인하세요.')) return;
-        if (!t.test(t.until(() => t.pct(cyl) < 3, 5), `${k}: 전진 끝에서 스스로 돌아옵니다.`, '전진 끝에서 돌아오지 않습니다. 롤러 밸브 신호가 12번으로 가는지, 감지 위치가 전진 끝인지 확인하세요.')) return;
+        if (!t.test(t.until(() => t.pct(cyl) > 97, 5), tr`${k}: 짧게 눌러도 끝까지 전진합니다.`, tr('짧게 누르면 끝까지 가지 못합니다. 버튼 신호가 14번으로 가는지 확인하세요.'))) return;
+        if (!t.test(t.until(() => t.pct(cyl) < 3, 5), tr`${k}: 전진 끝에서 스스로 돌아옵니다.`, tr('전진 끝에서 돌아오지 않습니다. 롤러 밸브 신호가 12번으로 가는지, 감지 위치가 전진 끝인지 확인하세요.'))) return;
         t.run(1);
       }
-      t.test(t.pct(cyl) < 5, '한 번 왕복한 뒤 멈춥니다.', '버튼을 누르지 않아도 계속 움직입니다. 한 번만 왕복해야 합니다.');
+      t.test(t.pct(cyl) < 5, tr('한 번 왕복한 뒤 멈춥니다.'), tr('버튼을 누르지 않아도 계속 움직입니다. 한 번만 왕복해야 합니다.'));
     },
   },
   {
@@ -116,13 +117,13 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['pump']], [1, ['relief']], [1, ['v43lever']], [1, ['cyldoil']]])) return;
       const cyl = t.one('cyldoil'), v = t.one('v43lever'); t.run(1);
-      const over = () => t.test(t.maxP < 62, `최고 압력이 ${t.maxP.toFixed(0)} bar로 안전합니다.`, `펌프 압력이 ${t.maxP.toFixed(0)} bar까지 올라갑니다. 릴리프 밸브 연결과 설정 압력을 확인하세요.`);
+      const over = () => t.test(t.maxP < 62, tr`최고 압력이 ${t.maxP.toFixed(0)} bar로 안전합니다.`, tr`펌프 압력이 ${t.maxP.toFixed(0)} bar까지 올라갑니다. 릴리프 밸브 연결과 설정 압력을 확인하세요.`);
       if (t.maxP > 62) { over(); return; }
-      t.op(v, -1); if (!t.test(t.until(() => t.pct(cyl) > 45, 8), '레버를 왼쪽으로 밀면 전진합니다.', '레버를 왼쪽으로 밀어도 전진하지 않습니다. 밸브 A가 실린더 A에 연결되었는지 확인하세요.')) return;
+      t.op(v, -1); if (!t.test(t.until(() => t.pct(cyl) > 45, 8), tr('레버를 왼쪽으로 밀면 전진합니다.'), tr('레버를 왼쪽으로 밀어도 전진하지 않습니다. 밸브 A가 실린더 A에 연결되었는지 확인하세요.'))) return;
       t.op(v, 0); t.run(0.3); const x = t.pct(cyl); t.run(2);
-      if (!t.test(Math.abs(t.pct(cyl) - x) < 3 && x < 90, '중립에 두면 그 자리에 멈춥니다.', '중립에 두어도 멈추지 않습니다. 중립 위치를 "올포트 블록"으로 해 보세요.')) return;
+      if (!t.test(Math.abs(t.pct(cyl) - x) < 3 && x < 90, tr('중립에 두면 그 자리에 멈춥니다.'), tr('중립에 두어도 멈추지 않습니다. 중립 위치를 "올포트 블록"으로 해 보세요.'))) return;
       t.op(v, -1); t.run(6); t.op(v, 1);
-      if (!t.test(t.until(() => t.pct(cyl) < 2, 10), '레버를 오른쪽으로 밀면 후진합니다.', '레버를 오른쪽으로 밀어도 후진하지 않습니다. B와 T의 연결을 확인하세요.')) return;
+      if (!t.test(t.until(() => t.pct(cyl) < 2, 10), tr('레버를 오른쪽으로 밀면 후진합니다.'), tr('레버를 오른쪽으로 밀어도 후진하지 않습니다. B와 T의 연결을 확인하세요.'))) return;
       t.run(1); over();
     },
   },
@@ -136,14 +137,14 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['pump']], [1, ['relief']], [1, ['v43lever']], [1, ['pocheck']], [1, ['cyldoil']]])) return;
       const cyl = t.one('cyldoil'), v = t.one('v43lever');
-      if (!t.test(cyl.params.load >= 3000, `부하가 ${cyl.params.load} N입니다.`, `실린더 부하가 ${cyl.params.load} N입니다. 3000 N 이상으로 올리세요.`)) return;
+      if (!t.test(cyl.params.load >= 3000, tr`부하가 ${cyl.params.load} N입니다.`, tr`실린더 부하가 ${cyl.params.load} N입니다. 3000 N 이상으로 올리세요.`)) return;
       t.run(0.5); t.op(v, -1);
-      if (!t.test(t.until(() => t.pct(cyl) > 60, 10), '짐을 들고 전진합니다.', '짐을 들고 60% 위치까지 올라가지 못합니다. 릴리프 설정 압력과 배선을 확인하세요.')) return;
+      if (!t.test(t.until(() => t.pct(cyl) > 60, 10), tr('짐을 들고 전진합니다.'), tr('짐을 들고 60% 위치까지 올라가지 못합니다. 릴리프 설정 압력과 배선을 확인하세요.'))) return;
       t.op(v, 0); t.run(0.5); const x = t.pct(cyl); t.run(5); const d = x - t.pct(cyl);
-      if (!t.test(Math.abs(d) < 0.5 && x < 98, '5초 동안 처지지 않습니다.', `5초 동안 ${Math.abs(d).toFixed(1)}% 움직였습니다. 파일럿 체크 밸브 방향과, 중립에서 X의 압력이 빠지는지 확인하세요.`)) return;
+      if (!t.test(Math.abs(d) < 0.5 && x < 98, tr('5초 동안 처지지 않습니다.'), tr`5초 동안 ${Math.abs(d).toFixed(1)}% 움직였습니다. 파일럿 체크 밸브 방향과, 중립에서 X의 압력이 빠지는지 확인하세요.`)) return;
       t.op(v, 1);
-      if (!t.test(t.until(() => t.pct(cyl) < 3, 15), '내릴 때는 파일럿 신호로 열려 내려옵니다.', '내려오지 않습니다. 파일럿 X를 밸브 B 쪽에 연결하세요.')) return;
-      t.test(t.maxP < 100, '압력이 안전한 범위입니다.', `펌프 압력이 ${t.maxP.toFixed(0)} bar까지 올라갑니다. 릴리프 밸브를 확인하세요.`);
+      if (!t.test(t.until(() => t.pct(cyl) < 3, 15), tr('내릴 때는 파일럿 신호로 열려 내려옵니다.'), tr('내려오지 않습니다. 파일럿 X를 밸브 B 쪽에 연결하세요.'))) return;
+      t.test(t.maxP < 100, tr('압력이 안전한 범위입니다.'), tr`펌프 압력이 ${t.maxP.toFixed(0)} bar까지 올라갑니다. 릴리프 밸브를 확인하세요.`);
     },
   },
   {
@@ -156,13 +157,13 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['power24']], [1, ['btnno']], [1, ['btnnc']], [1, ['relay']], [1, ['v52sol', 'v32sol'], '솔레노이드 밸브'], [1, ['cyldair', 'cylsair'], '공압 실린더'], [1, ['airsrc']]])) return;
       const cyl = t.one('cyldair', 'cylsair'), on = t.one('btnno'), off = t.one('btnnc'); t.run(2);
-      if (!t.test(!t.sim.short, '합선이 없습니다.', '+24 V와 0 V가 합선되었습니다. 전기는 반드시 코일이나 표시등을 거쳐야 합니다.')) return;
-      if (!t.test(t.pct(cyl) < 5, '시작 전에는 후진해 있습니다.', '시작 버튼을 누르기 전에 실린더가 나와 있습니다.')) return;
-      t.op(on, 1); t.run(0.3); if (!t.test(!t.sim.short, '시작 버튼을 눌러도 합선이 없습니다.', '시작 버튼을 누르면 합선됩니다.')) return;
+      if (!t.test(!t.sim.short, tr('합선이 없습니다.'), tr('+24 V와 0 V가 합선되었습니다. 전기는 반드시 코일이나 표시등을 거쳐야 합니다.'))) return;
+      if (!t.test(t.pct(cyl) < 5, tr('시작 전에는 후진해 있습니다.'), tr('시작 버튼을 누르기 전에 실린더가 나와 있습니다.'))) return;
+      t.op(on, 1); t.run(0.3); if (!t.test(!t.sim.short, tr('시작 버튼을 눌러도 합선이 없습니다.'), tr('시작 버튼을 누르면 합선됩니다.'))) return;
       t.op(on, 0); t.run(3);
-      if (!t.test(t.pct(cyl) > 95, '버튼을 놓아도 전진 상태를 유지합니다.', '버튼을 놓으면 유지되지 않습니다. 릴레이 11–14 접점을 시작 버튼과 나란히 연결하세요.')) return;
+      if (!t.test(t.pct(cyl) > 95, tr('버튼을 놓아도 전진 상태를 유지합니다.'), tr('버튼을 놓으면 유지되지 않습니다. 릴레이 11–14 접점을 시작 버튼과 나란히 연결하세요.'))) return;
       t.op(off, 1); t.run(0.3); t.op(off, 0); t.run(3);
-      t.test(t.pct(cyl) < 5, '정지 버튼을 누르면 돌아와 멈춰 있습니다.', '정지 버튼을 눌러도 돌아오지 않습니다. 정지 버튼이 유지 회로까지 끊어야 합니다.');
+      t.test(t.pct(cyl) < 5, tr('정지 버튼을 누르면 돌아와 멈춰 있습니다.'), tr('정지 버튼을 눌러도 돌아오지 않습니다. 정지 버튼이 유지 회로까지 끊어야 합니다.'));
     },
   },
   {
@@ -175,15 +176,15 @@ export const EXERCISES = [
     check(t) {
       if (!t.need([[1, ['power24']], [1, ['switch']], [2, ['limit']], [1, ['v52sol2', 'v52sol'], '5/2 솔레노이드 밸브'], [1, ['cyldair']], [1, ['airsrc']]])) return;
       const cyl = t.one('cyldair'), w = t.one('switch'); t.run(3);
-      if (!t.test(!t.sim.short, '합선이 없습니다.', '+24 V와 0 V가 합선되었습니다.')) return;
-      if (!t.test(t.pct(cyl) < 5, '스위치를 켜기 전에는 멈춰 있습니다.', '스위치를 켜기 전에 실린더가 움직입니다.')) return;
+      if (!t.test(!t.sim.short, tr('합선이 없습니다.'), tr('+24 V와 0 V가 합선되었습니다.'))) return;
+      if (!t.test(t.pct(cyl) < 5, tr('스위치를 켜기 전에는 멈춰 있습니다.'), tr('스위치를 켜기 전에 실린더가 움직입니다.'))) return;
       t.op(w, 1);
       for (let i = 1; i <= 3; i++) {
-        if (!t.test(t.until(() => t.pct(cyl) > 97, 10), `${i}번째 전진.`, `${i}번째 전진을 하지 않습니다. 후진 끝 리밋과 a 솔레노이드를 확인하세요.`)) return;
-        if (!t.test(t.until(() => t.pct(cyl) < 3, 10), `${i}번째 후진.`, `${i}번째 후진을 하지 않습니다. 전진 끝 리밋과 b 솔레노이드를 확인하세요.`)) return;
+        if (!t.test(t.until(() => t.pct(cyl) > 97, 10), tr`${i}번째 전진.`, tr`${i}번째 전진을 하지 않습니다. 후진 끝 리밋과 a 솔레노이드를 확인하세요.`)) return;
+        if (!t.test(t.until(() => t.pct(cyl) < 3, 10), tr`${i}번째 후진.`, tr`${i}번째 후진을 하지 않습니다. 전진 끝 리밋과 b 솔레노이드를 확인하세요.`)) return;
       }
       t.op(w, 0); t.run(10); const x = t.pct(cyl); t.run(3);
-      t.test(x < 5 && t.pct(cyl) < 5, '스위치를 끄면 후진해서 멈춥니다.', '스위치를 꺼도 후진 위치에서 멈추지 않습니다.');
+      t.test(x < 5 && t.pct(cyl) < 5, tr('스위치를 끄면 후진해서 멈춥니다.'), tr('스위치를 꺼도 후진 위치에서 멈추지 않습니다.'));
     },
   },
 ];

@@ -6,6 +6,8 @@
 
 **https://haewoonchoifamily.github.io/hydraulics/** 를 엽니다. PC의 Chrome이나 Edge를 권합니다.
 
+화면 오른쪽 위의 **한국어 / English**로 언어를 바꿉니다. 주소 뒤에 `?lang=en`을 붙이면 처음부터 영어로 열립니다(`https://haewoonchoifamily.github.io/hydraulics/?lang=en`).
+
 인터넷 없이 쓰려면 저장소를 내려받아(Code → Download ZIP) 압축을 풀고 `index.html`을 더블클릭합니다.
 
 ## 실습 방식
@@ -30,4 +32,8 @@ npm test        # 계산, 과제, 부품 실습 시험
 npm run build   # src/ 를 app.js 로 묶기
 ```
 
-`src/`를 고친 뒤에는 `npm run build`로 `app.js`를 다시 만들어 함께 커밋합니다. 구조와 계산 모델은 [docs/design.md](docs/design.md)에 있습니다.
+`src/`를 고친 뒤에는 `npm run build`로 `app.js`를 다시 만들어 함께 커밋합니다. 화면 문구는 코드에 한국어로 쓰고 영어는 `src/en.js`에 넣습니다. 번역이 빠지면 `npm test`가 알려 줍니다. 구조와 계산 모델은 [docs/design.md](docs/design.md)에 있습니다.
+
+---
+
+Programed by Prof. Hae Woon Choi, Keimyung Univ.  Ver. 1.0

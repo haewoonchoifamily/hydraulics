@@ -1,4 +1,5 @@
 // 2D 회로도: 표준 기호와 자동 배선
+import { tr } from './i18n.js';
 import { PARTS, portOf } from './parts.js';
 import { BOARD } from './session.js';
 import { wireColor, css } from './color.js';
@@ -76,7 +77,7 @@ export function drag(move, up) {
 export class View2D {
   constructor(host, session, { fixed = false } = {}) {
     Object.assign(this, { s: session, host, fixed, rev: -1, off: {}, vb: [0, 0, 1000, 600] });
-    this.svg = el('svg', { class: 'v2d', tabindex: 0, role: 'application', 'aria-label': '2D 회로도' }, host);
+    this.svg = el('svg', { class: 'v2d', tabindex: 0, role: 'application', 'aria-label': tr('2D 회로도') }, host);
     if (!fixed) {
       const pat = el('pattern', { id: 'grid', width: 20, height: 20, patternUnits: 'userSpaceOnUse' }, el('defs', {}, this.svg));
       el('circle', { cx: 1, cy: 1, r: 1, class: 'dot' }, pat);
@@ -146,6 +147,7 @@ export class View2D {
     if (!this.fixed) svg.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, ...this.toBoard(e.clientX, e.clientY)); }, { passive: false });
   }
 
+  relabel() { this.svg.setAttribute('aria-label', tr('2D 회로도')); this.rebuild(); }
   rebuild() {
     const c = this.s.c, routes = routeAll(c), cnt = {};
     this.rev = this.s.rev; this.gW.replaceChildren(); this.gP.replaceChildren(); this.wires = {}; this.parts = {};
@@ -158,7 +160,7 @@ export class View2D {
     }
     for (const p of c.parts) {
       const d = PARTS[p.type], g = el('g', { 'data-part': p.id, transform: `translate(${p.x} ${p.y})`, class: 'part' }, this.gP);
-      el('title', {}, g).textContent = `${p.label} ${d.name}`;
+      el('title', {}, g).textContent = `${p.label} ${tr(d.name)}`;
       el('rect', { x: -6, y: -6, width: d.w + 12, height: d.h + 12, rx: 4, class: 'frame' }, g);
       const sym = el('g', { class: 'sym' }, g);
       el('text', { x: 0, y: -10, class: 'label' }, g).textContent = p.label;
@@ -166,7 +168,7 @@ export class View2D {
         const k = p.id + '.' + n, pg = el('g', { 'data-port': k, class: 'port ' + q.kind, transform: `translate(${q.x} ${q.y})` }, g);
         el('circle', { r: 10, class: 'porthit' }, pg);
         el('circle', { r: cnt[k] > 1 ? 4.6 : 3.8, class: 'pdot' + (cnt[k] ? ' used' : '') }, pg);
-        el('title', {}, pg).textContent = `${p.label}.${n} ${q.desc}`;
+        el('title', {}, pg).textContent = `${p.label}.${n} ${tr(q.desc)}`;
       }
       this.parts[p.id] = { g, sym, html: '' };
     }
