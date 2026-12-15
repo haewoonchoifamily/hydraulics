@@ -4,7 +4,9 @@
 
 ## 실행
 
-저장소를 내려받아(Code → Download ZIP) 압축을 풀고 `index.html`을 더블클릭합니다. PC의 Chrome이나 Edge를 권합니다.
+**https://haewoonchoifamily.github.io/hydraulics/** 를 엽니다. PC의 Chrome이나 Edge를 권합니다.
+
+인터넷 없이 쓰려면 저장소를 내려받아(Code → Download ZIP) 압축을 풀고 `index.html`을 더블클릭합니다.
 
 ## 실습 방식
 
