@@ -2,13 +2,14 @@
 쓰는 법: python make.py uz          → 유공압실습_사용설명_uz.mp4
 필요: playwright(설치된 Chrome), edge-tts(인터넷), Pillow, ffmpeg. build/ 는 지워도 된다.
 """
-import asyncio, importlib, io, pathlib, shutil, subprocess, sys, tempfile
+import asyncio, importlib, io, json, pathlib, shutil, subprocess, sys, tempfile
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 LANG = sys.argv[1] if len(sys.argv) > 1 else 'uz'
-ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else None          # 일부 장면만 시험할 때
+PART = int(sys.argv[2][5:]) if len(sys.argv) > 2 and sys.argv[2].startswith('part:') else None   # 나눠 찍을 때 내부에서 쓴다
+ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 and PART is None else None          # 일부 장면만 시험할 때
 T = importlib.import_module('script_' + LANG)
 HERE = pathlib.Path(__file__).parent; B = HERE / 'build' / LANG; B.mkdir(parents=True, exist_ok=True)
 FPS, W, H = 20, 1920, 1080
@@ -141,29 +142,48 @@ def s_save(F):
     yield; F.zoom(1000, 120, 640); F.box('#save'); F.move('#save', 0.9); F.wait(1.4); F.box('#open'); F.move('#open', 0.4)
 ACT = dict(lang=s_lang, modes=s_modes, lab=s_lab, curve=s_curve, build=s_build, run=s_run, check=s_check, bench=s_bench, save=s_save)
 
-def main():
-    dur = voices(); total = sum(dur.values()) + 0.75 * len(dur) + 3; print(f'음성 {sum(dur.values()):.0f}초')
-    raw = B / 'video.mp4'; enc = subprocess.Popen(['ffmpeg', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(raw)], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+SPLIT = [s[0] for s in T.SCENES].index('build')                     # 여기서 둘로 나눠 동시에 찍는다
+lead = lambda first: 0.6 if first else 0.3
+def need(dur, sid, i, last, first): return round((lead(first) + dur[sid, i] + (2.0 if sid == 'end' and last else 0.45)) * FPS)
+
+def shoot(dur, scenes, raw, n0, app):
+    total = sum(dur.values()) + 0.75 * len(dur) + 3
+    enc = subprocess.Popen(['ffmpeg', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(raw)], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
     starts, subs = [], []
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel='chrome', headless=True, args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': VW, 'height': VH}, device_scale_factor=K); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.clock.install(); pg.goto((HERE.parent / 'index.html').as_uri() + '#home'); pg.clock.run_for(500); pg.add_style_tag(content='svg,canvas{outline:none!important}')
-        thumb = Image.open(HERE / 'cover.png').convert('RGB'); F = Film(pg, enc.stdin, total); step = 0
+        pg.clock.install(); pg.goto((HERE.parent / 'index.html').as_uri() + (f'?lang={app}' if app else '') + '#home'); pg.clock.run_for(500); pg.add_style_tag(content='svg,canvas{outline:none!important}')
+        thumb = Image.open(HERE / 'cover.png').convert('RGB'); F = Film(pg, enc.stdin, total); F.n = n0; step = 0
         for sid, title, lines in T.SCENES:
             if title: step += 1
+            if sid not in scenes: continue
             if ONLY and sid not in ONLY and sid not in (('lang', 'build') if {'run', 'check', 'bench', 'save'} & set(ONLY) else ('lang',)): continue
             act = ACT[sid](F) if sid in ACT else None; F.title = (str(step), title); F.hl = []; F.zoom(); F.view = F.goal
             for i, (text, _) in enumerate(lines):
-                F.text = text; t0 = F.n; lead = 0.6 if F.n == 0 else 0.3; starts.append((sid, i, F.n / FPS + lead)); need = round((lead + dur[sid, i] + (2.0 if sid == 'end' and i == len(lines) - 1 else 0.45)) * FPS)
-                if act: next(act) if i == 0 else None; next(act, None); F.wait(max(0, need - (F.n - t0)) / FPS)
+                F.text = text; t0 = F.n; starts.append((sid, i, F.n / FPS + lead(F.n == 0))); want = need(dur, sid, i, i == len(lines) - 1, F.n == 0)
+                if act: next(act) if i == 0 else None; next(act, None); F.wait(max(0, want - (F.n - t0)) / FPS)
                 else:
                     im = card(sid, text, thumb, 0)
-                    for _ in range(need): F.emit(im)
-                if F.n - t0 > need + 10: print('동작이 음성보다 김', sid, i, f'{(F.n - t0 - need) / FPS:.1f}s')
+                    for _ in range(want): F.emit(im)
+                if F.n - t0 > want + 10: print('동작이 음성보다 김', sid, i, f'{(F.n - t0 - want) / FPS:.1f}s')
                 subs.append((t0 / FPS, F.n / FPS, text)); F.last.save(B / f'end_{sid}_{i}.jpg', quality=85)
             print(sid, f'{F.n / FPS:.1f}s', flush=True)
         b.close(); print('오류', errs)
-    enc.stdin.close(); enc.wait(); end = F.n / FPS
+    enc.stdin.close(); enc.wait(); return starts, subs, F.n
+
+def main():
+    ids = [s[0] for s in T.SCENES]
+    if PART is not None:                                   # 음성은 이미 준비돼 있다
+        dur = {tuple(k): v for k, v in json.loads((B / 'dur.json').read_text('utf8'))}; n0 = sum(need(dur, sid, i, False, sid == ids[0] and i == 0) for sid, _, ls in T.SCENES[:SPLIT] for i in range(len(ls)))
+        out = shoot(dur, ids[SPLIT:] if PART else ids[:SPLIT], B / f'part{PART}.mp4', n0 if PART else 0, T.APP if PART else ''); (B / f'part{PART}.json').write_text(json.dumps([*out, n0]), 'utf8'); return
+    dur = voices(); print(f'음성 {sum(dur.values()):.0f}초'); raw = B / 'video.mp4'
+    if ONLY: starts, subs, n = shoot(dur, ids, raw, 0, '')
+    else:
+        (B / 'dur.json').write_text(json.dumps([[k, v] for k, v in dur.items()]), 'utf8')
+        ps = [subprocess.Popen([sys.executable, __file__, LANG, f'part:{k}']) for k in (0, 1)]; assert [p.wait() for p in ps] == [0, 0], '촬영 실패'
+        a, b = (json.loads((B / f'part{k}.json').read_text('utf8')) for k in (0, 1)); assert a[2] == b[3], f'앞부분 길이가 예상과 다름 {a[2]} {b[3]}'
+        (B / 'parts.txt').write_text("file 'part0.mp4'\nfile 'part1.mp4'\n"); run(['ffmpeg', '-y', '-f', 'concat', '-i', str(B / 'parts.txt'), '-c', 'copy', str(raw)]); starts, subs, n = a[0] + b[0], a[1] + b[1], b[2]
+    end = n / FPS
     inp, flt = [], []
     for k, (sid, i, t) in enumerate(starts): inp += ['-i', str(B / f'{sid}_{i}.wav')]; flt.append(f'[{k + 1}:a]adelay={int(t * 1000)}:all=1[a{k}]')
     flt = ';'.join(flt) + ';' + ''.join(f'[a{k}]' for k in range(len(starts))) + f'amix=inputs={len(starts)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad,atrim=0:{end:.2f}[a]'
