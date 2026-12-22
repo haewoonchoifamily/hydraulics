@@ -2,7 +2,7 @@
 VOICE = 'uz-UZ-SardorNeural'
 RATE = '-3%'
 URL = 'haewoonchoifamily.github.io/hydraulics'
-CREDIT = 'Programed by Prof. Hae Woon Choi, Keimyung Univ.  Ver. 1.0'
+CREDIT = 'Programmed by Prof. H. Choi, Ver. 1.0\nProvided to TIIAME supported by Keimyung College of Univ.'
 TITLE = 'Virtual gidropnevmatika laboratoriyasi'
 SUBTITLE = 'Foydalanish boʻyicha qoʻllanma'
 

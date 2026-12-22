@@ -36,4 +36,4 @@ npm run build   # src/ 를 app.js 로 묶기
 
 ---
 
-Programed by Prof. Hae Woon Choi, Keimyung Univ.  Ver. 1.0
+Programmed by Prof. H. Choi, Ver. 1.0, Provided to TIIAME supported by Keimyung College of Univ.
