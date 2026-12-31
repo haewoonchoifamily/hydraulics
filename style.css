@@ -32,11 +32,8 @@ nav a[aria-current] { color: #fff; font-weight: 700; border-bottom-color: var(--
 /* 우즈벡어는 낱말이 길어 위쪽 줄을 조금 좁힌다 */
 :lang(uz) header { gap: 14px; } :lang(uz) nav a { padding: 0 9px; } :lang(uz) .bar { gap: 4px; } :lang(uz) .bar button { padding: 5px 8px; }
 footer { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--white); border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; line-height: 1.4; text-align: center; padding: 4px 12px; }
-footer img { display: block; width: 137px; height: 28px; }
 
 #home { flex: 1; overflow: auto; padding: 28px 24px 40px; max-width: 1080px; width: 100%; margin: 0 auto; }
-.logos { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 14px 24px; margin-bottom: 30px; }
-.logos img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 #home h1 { font-size: 30px; letter-spacing: -.02em; margin-bottom: 28px; }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
 .modes a { display: flex; flex-direction: column; gap: 6px; padding: 0 20px 22px; background: var(--white); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: inherit; }
